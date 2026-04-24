@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>美股观点人物与博主清单</title>
+  <style>
+    :root {
+      --paper: #f7f3ea;
+      --ink: #171717;
+      --muted: #666157;
+      --line: #d7cfbf;
+      --panel: #fffaf0;
+      --green: #1f6b57;
+      --red: #b93b30;
+      --blue: #255c99;
+      --gold: #b7822b;
+      --violet: #6b527f;
+      --shadow: 0 18px 40px rgba(39, 31, 18, .10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(90deg, rgba(23, 23, 23, .045) 1px, transparent 1px),
+        linear-gradient(rgba(23, 23, 23, .035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 36px 36px;
+      color: var(--ink);
+      font-family: "Iowan Old Style", "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+      letter-spacing: 0;
+    }
+
+    a { color: inherit; }
+
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 22px 54px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 920px;
+      font-size: clamp(34px, 6vw, 74px);
+      line-height: .92;
+      font-weight: 900;
+    }
+
+    .meta {
+      max-width: 340px;
+      padding: 14px;
+      border: 2px solid var(--ink);
+      background: var(--panel);
+      box-shadow: 8px 8px 0 var(--ink);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .meta b { display: block; font-size: 16px; }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin: 22px 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      background: rgba(247, 243, 234, .94);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+
+    .search {
+      width: 100%;
+      height: 44px;
+      border: 2px solid var(--ink);
+      border-radius: 0;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 14px;
+      font: 16px/1.2 "Songti SC", Georgia, serif;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      height: 44px;
+      border: 2px solid var(--ink);
+      border-radius: 0;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 13px;
+      font: 700 14px/1 "Songti SC", Georgia, serif;
+      cursor: pointer;
+    }
+
+    button[aria-pressed="true"] {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .note, .matrix {
+      border: 2px solid var(--ink);
+      background: var(--panel);
+      padding: 18px;
+    }
+
+    .note {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat {
+      border-left: 8px solid var(--green);
+      padding-left: 10px;
+      min-width: 0;
+    }
+
+    .stat:nth-child(2) { border-color: var(--blue); }
+    .stat:nth-child(3) { border-color: var(--red); }
+    .stat:nth-child(4) { border-color: var(--gold); }
+
+    .stat strong {
+      display: block;
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .matrix h2, .section-title {
+      margin: 0 0 12px;
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 900;
+    }
+
+    .spectrum {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .bar {
+      display: grid;
+      grid-template-columns: 92px 1fr 92px;
+      gap: 9px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .track {
+      height: 12px;
+      border: 1px solid var(--ink);
+      background: linear-gradient(90deg, var(--red), var(--gold), var(--green), var(--blue));
+      position: relative;
+    }
+
+    .dot {
+      position: absolute;
+      top: -5px;
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      transform: translateX(-50%);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 560px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: #fffdf8;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 16px;
+      border-bottom: 2px solid var(--ink);
+      background:
+        linear-gradient(135deg, rgba(31, 107, 87, .13), transparent 42%),
+        linear-gradient(45deg, rgba(37, 92, 153, .11), transparent 56%),
+        var(--panel);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.05;
+    }
+
+    .subtitle {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .badge {
+      border: 1px solid var(--ink);
+      padding: 4px 7px;
+      font-size: 12px;
+      background: #fff;
+    }
+
+    .badge.global { border-color: var(--blue); color: var(--blue); }
+    .badge.cn { border-color: var(--red); color: var(--red); }
+    .badge.style { border-color: var(--green); color: var(--green); }
+
+    .card-body {
+      display: grid;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .block h4 {
+      margin: 0 0 7px;
+      font-size: 13px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .block p, .block li {
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .block p { margin: 0; }
+
+    ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 5px 8px;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .links a:hover {
+      border-color: var(--ink);
+      background: #f3efe6;
+    }
+
+    .sources {
+      margin-top: 24px;
+      padding: 18px;
+      border: 2px solid var(--ink);
+      background: #fffdf8;
+    }
+
+    .source-grid {
+      columns: 2;
+      column-gap: 34px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .source-grid li { break-inside: avoid; margin-bottom: 7px; }
+
+    .hidden { display: none; }
+
+    @media (max-width: 980px) {
+      .topbar, .summary, .toolbar { grid-template-columns: 1fr; }
+      .note { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .meta { max-width: none; box-shadow: 6px 6px 0 var(--ink); }
+    }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 18px 12px 38px; }
+      .note, .cards { grid-template-columns: 1fr; }
+      .card { min-height: auto; }
+      .source-grid { columns: 1; }
+      .bar { grid-template-columns: 76px 1fr 76px; }
+      button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <div>
+        <h1>美股观点人物与博主清单</h1>
+      </div>
+      <aside class="meta">
+        <b>整理口径</b>
+        覆盖英文投资名家、中文美股内容创作者、宏观研究平台与长期价值投资人物。更新时间：2026-04-24。仅供研究信息源管理，不构成投资建议。
+      </aside>
+    </header>
+
+    <section class="toolbar" aria-label="筛选工具">
+      <input id="search" class="search" type="search" placeholder="搜索人物、频道、观点或代表作，例如 AI、估值、价值投资、特斯拉">
+      <div class="tabs" role="group" aria-label="地区筛选">
+        <button data-filter="all" aria-pressed="true">全部</button>
+        <button data-filter="global" aria-pressed="false">海外</button>
+        <button data-filter="cn" aria-pressed="false">中文</button>
+        <button data-filter="macro" aria-pressed="false">宏观</button>
+        <button data-filter="stockpick" aria-pressed="false">个股</button>
+      </div>
+    </section>
+
+    <section class="summary">
+      <div class="note">
+        <div class="stat"><strong>20</strong><span>人物、频道与研究平台</span></div>
+        <div class="stat"><strong>5</strong><span>常见视角：价值、估值、宏观、创新、交易</span></div>
+        <div class="stat"><strong>60+</strong><span>社交媒体、文章、播客、书籍入口</span></div>
+        <div class="stat"><strong>0</strong><span>没有把单一观点当成买卖信号</span></div>
+      </div>
+      <div class="matrix">
+        <h2>观点光谱</h2>
+        <div class="spectrum">
+          <div class="bar"><span>泡沫警惕</span><div class="track"><i class="dot" style="left:22%"></i></div><span>长期乐观</span></div>
+          <div class="bar"><span>自下而上</span><div class="track"><i class="dot" style="left:46%"></i></div><span>宏观驱动</span></div>
+          <div class="bar"><span>指数配置</span><div class="track"><i class="dot" style="left:64%"></i></div><span>集中个股</span></div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">清单</h2>
+    <section id="cards" class="cards"></section>
+
+    <section class="sources">
+      <h2 class="section-title">主要来源</h2>
+      <ol class="source-grid">
+        <li><a href="https://buffett.cnbc.com/" target="_blank" rel="noreferrer">CNBC Warren Buffett Archive</a>：年度股东会视频、文字和主题索引。</li>
+        <li><a href="https://www.forbes.com/sites/aswathdamodaran/" target="_blank" rel="noreferrer">Forbes Aswath Damodaran profile</a>：确认博客、X 和估值著作背景。</li>
+        <li><a href="https://www.oaktreecapital.com/insights/howard-marks-memos" target="_blank" rel="noreferrer">Oaktree Howard Marks Memos</a>：霍华德·马克斯备忘录官方归档。</li>
+        <li><a href="https://www.gmo.com/americas/research-library/" target="_blank" rel="noreferrer">GMO Research Library</a>：Jeremy Grantham 与 GMO 官方研究归档。</li>
+        <li><a href="https://www.economicprinciples.org/about" target="_blank" rel="noreferrer">Ray Dalio Economic Principles</a>：个人简介、书籍和官方社交入口。</li>
+        <li><a href="https://helpcenter.ark-funds.com/scams-and-impersonations" target="_blank" rel="noreferrer">ARK Invest official social warning</a>：确认 ARK 与 Cathie Wood 官方社交入口口径。</li>
+        <li><a href="https://www.morganhousel.com/" target="_blank" rel="noreferrer">Morgan Housel official site</a> 与 <a href="https://collabfund.com/blog/authors/morgan/" target="_blank" rel="noreferrer">Collaborative Fund author page</a>：文章与书籍。</li>
+        <li><a href="https://awealthofcommonsense.com/" target="_blank" rel="noreferrer">A Wealth of Common Sense</a> 与 <a href="https://podcasts.thecompoundnews.com/show/ATC/people/ben-carlson/" target="_blank" rel="noreferrer">Ask The Compound profile</a>：Ben Carlson 博客和播客信息。</li>
+        <li><a href="https://www.cnbc.com/mad-money/" target="_blank" rel="noreferrer">CNBC Mad Money</a>：Jim Cramer 节目、视频和投资方法入口。</li>
+        <li><a href="https://fundstrat.com/media/appearances/" target="_blank" rel="noreferrer">Fundstrat appearances</a>：Tom Lee 公开评论和媒体露出。</li>
+        <li><a href="https://www.yardeni.com/" target="_blank" rel="noreferrer">Yardeni Research</a>：Ed Yardeni 每日研究、图表和市场主题。</li>
+        <li><a href="https://www.21jingji.com/article/20260104/herald/c7df5f797baca2d1ad9a54fd53dbf8d8.html" target="_blank" rel="noreferrer">21财经关于段永平苹果持仓报道</a> 与 <a href="https://www.stcn.com/article/detail/1575507.html" target="_blank" rel="noreferrer">证券时报相关报道</a>。</li>
+        <li><a href="https://finance.sina.com.cn/china/2024-12-14/doc-inczmiet8083165.shtml" target="_blank" rel="noreferrer">新浪财经李录访谈</a> 与 <a href="https://www.bilibili.com/video/BV1XN6GYbE7E/" target="_blank" rel="noreferrer">李录北大演讲视频</a>。</li>
+        <li><a href="https://www.youtube.com/channel/UC6LU7FUBvbFCh_cQasrHZ_Q" target="_blank" rel="noreferrer">MacroMicro 财经M平方 YouTube</a>：官方频道简介和视频。</li>
+        <li><a href="https://podcasts.apple.com/us/podcast/gooaye-%E8%82%A1%E7%99%8C/id1500839292" target="_blank" rel="noreferrer">Gooaye 股癌 Apple Podcasts</a>：播客、YouTube、Telegram 等入口说明。</li>
+        <li><a href="https://vidiq.com/youtube-stats/channel/UCBUH38E0ngqvmTqdchWunwQ/" target="_blank" rel="noreferrer">vidIQ 美投讲美股频道统计</a> 与 <a href="https://socialblade.com/youtube/handle/meitoujun" target="_blank" rel="noreferrer">SocialBlade 页面</a>。</li>
+      </ol>
+    </section>
+  </main>
+
+  <script>
+    const people = [
+      {
+        name: "Warren Buffett",
+        title: "Berkshire Hathaway 前 CEO / 价值投资标杆",
+        tags: ["global", "stockpick"],
+        region: "海外",
+        style: "价值投资",
+        view: "强调企业内在价值、护城河、低成本指数基金、长期复利和现金纪律。对于普通投资者，他长期偏向低成本 S&P 500 指数基金；对于伯克希尔，则偏好能长期产生现金流、管理层可信、估值合理的企业。",
+        links: [
+          ["CNBC 档案", "https://buffett.cnbc.com/"],
+          ["年度会议", "https://buffett.cnbc.com/annual-meetings/"],
+          ["CNBC YouTube", "https://www.youtube.com/@CNBCtelevision"]
+        ],
+        works: [
+          ["Berkshire Hathaway Shareholder Letters", "https://www.berkshirehathaway.com/reports.html"],
+          ["2025 Berkshire Hathaway Annual Meeting", "https://buffett.cnbc.com/annual-meetings/"],
+          ["CNBC Warren Buffett Archive clips", "https://buffett.cnbc.com/"]
+        ]
+      },
+      {
+        name: "Aswath Damodaran",
+        title: "NYU Stern 教授 / 估值方法论作者",
+        tags: ["global", "stockpick"],
+        region: "海外",
+        style: "估值框架",
+        view: "把股票讨论拉回现金流、增长、资本成本、故事与数字的一致性。常用公开模型拆解科技股、平台公司和热门主题，反对只凭叙事或单一倍数下结论。",
+        links: [
+          ["Blog", "https://aswathdamodaran.blogspot.com/"],
+          ["YouTube", "https://www.youtube.com/@AswathDamodaran"],
+          ["X", "https://x.com/AswathDamodaran"],
+          ["NYU", "https://pages.stern.nyu.edu/~adamodar/"]
+        ],
+        works: [
+          ["Musings on Markets", "https://aswathdamodaran.blogspot.com/"],
+          ["The Little Book of Valuation", "https://www.wiley.com/en-us/The+Little+Book+of+Valuation-p-9781118004777"],
+          ["The Corporate Life Cycle", "https://pages.stern.nyu.edu/~adamodar/"]
+        ]
+      },
+      {
+        name: "Howard Marks",
+        title: "Oaktree 联合创始人 / 周期与风险思想家",
+        tags: ["global", "macro"],
+        region: "海外",
+        style: "周期与风险",
+        view: "核心是二级思维、风险补偿、市场温度和周期位置。对宏观预测保持怀疑，但重视估值、信用利差、投资者情绪和风险偏好的变化。",
+        links: [
+          ["Oaktree Memos", "https://www.oaktreecapital.com/insights/howard-marks-memos"],
+          ["Podcast", "https://podcasts.apple.com/us/podcast/the-memo-by-howard-marks/id1521551570"],
+          ["YouTube", "https://www.youtube.com/@OaktreeCapital"]
+        ],
+        works: [
+          ["The Most Important Thing", "https://www.oaktreecapital.com/insights"],
+          ["Mastering the Market Cycle", "https://www.oaktreecapital.com/insights"],
+          ["Taking the Temperature", "https://www.oaktreecapital.com/insights/memo/taking-the-temperature"],
+          ["The Calculus of Value", "https://www.oaktreecapital.com/insights/memo/the-calculus-of-value"]
+        ]
+      },
+      {
+        name: "Jeremy Grantham",
+        title: "GMO 联合创始人 / 泡沫与均值回归研究者",
+        tags: ["global", "macro"],
+        region: "海外",
+        style: "反共识",
+        view: "长期关注估值均值回归、资产泡沫、资源和气候约束。对美股高估值和 AI 投资狂热经常保持警惕，同时会寻找非美价值股、质量股和资源相关机会。",
+        links: [
+          ["GMO Research", "https://www.gmo.com/americas/research-library/"],
+          ["GMO Articles", "https://www.gmo.com/americas/research-library/"],
+          ["Book", "https://groveatlantic.com/book/the-making-of-a-permabear/"]
+        ],
+        works: [
+          ["GMO Quarterly Letter", "https://www.gmo.com/americas/research-library/"],
+          ["The Race of our Lives Revisited", "https://www.gmo.com/americas/research-library/the-race-of-our-lives-revisited-in-a-nutshell_whitepaper/"],
+          ["The Making of a Permabear", "https://groveatlantic.com/book/the-making-of-a-permabear/"]
+        ]
+      },
+      {
+        name: "Ray Dalio",
+        title: "Bridgewater 创始人 / 大周期宏观框架",
+        tags: ["global", "macro"],
+        region: "海外",
+        style: "宏观周期",
+        view: "以债务周期、货币、地缘政治、储备货币和国家竞争解释资产价格。强调跨资产分散、理解经济机器、避免单一国家和单一货币风险。",
+        links: [
+          ["Official", "https://www.economicprinciples.org/about"],
+          ["YouTube", "https://www.youtube.com/@principlesbyraydalio"],
+          ["X", "https://x.com/RayDalio"],
+          ["LinkedIn", "https://www.linkedin.com/in/raydalio/"]
+        ],
+        works: [
+          ["How The Economic Machine Works", "https://www.youtube.com/watch?v=PHe0bXAIuk0"],
+          ["Principles for Dealing with the Changing World Order", "https://www.principles.com/"],
+          ["Big Debt Crises", "https://www.principles.com/"]
+        ]
+      },
+      {
+        name: "Cathie Wood / ARK Invest",
+        title: "ARK Invest CEO / 颠覆式创新投资",
+        tags: ["global", "stockpick"],
+        region: "海外",
+        style: "创新成长",
+        view: "围绕 AI、机器人、能源存储、基因组学、区块链等技术平台寻找指数级增长。观点鲜明、波动容忍度高，适合观察成长股叙事和主题投资逻辑。",
+        links: [
+          ["ARK", "https://www.ark-invest.com/"],
+          ["YouTube", "https://www.youtube.com/@ARKInvest2015"],
+          ["X", "https://x.com/ARKInvest"],
+          ["Cathie Wood X", "https://x.com/CathieDWood"]
+        ],
+        works: [
+          ["Big Ideas", "https://www.ark-invest.com/big-ideas"],
+          ["In The Know with Cathie Wood", "https://www.ark-invest.com/podcast"],
+          ["ARK Research", "https://www.ark-invest.com/research"]
+        ]
+      },
+      {
+        name: "Morgan Housel",
+        title: "作家 / 行为金融与长期主义",
+        tags: ["global"],
+        region: "海外",
+        style: "行为金融",
+        view: "关注投资者行为、风险、运气、复利、耐心和个人财务心理。较少做短线市场预测，更适合作为投资心态和长期配置的底层读物。",
+        links: [
+          ["Official", "https://www.morganhousel.com/"],
+          ["Collaborative Fund", "https://collabfund.com/blog/authors/morgan/"],
+          ["X", "https://x.com/morganhousel"]
+        ],
+        works: [
+          ["The Psychology of Money", "https://www.morganhousel.com/"],
+          ["Same as Ever", "https://www.morganhousel.com/"],
+          ["Long-Term Money", "https://collabfund.com/blog/long-term-money/"]
+        ]
+      },
+      {
+        name: "Ben Carlson",
+        title: "A Wealth of Common Sense 作者 / Ritholtz 资管",
+        tags: ["global", "macro"],
+        region: "海外",
+        style: "资产配置",
+        view: "用历史数据解释市场回撤、牛熊周期、估值和个人资产配置。总体偏理性长期、少预测，多强调简单策略、纪律和行为约束。",
+        links: [
+          ["Blog", "https://awealthofcommonsense.com/"],
+          ["The Compound", "https://www.youtube.com/@TheCompoundNews"],
+          ["X", "https://x.com/awealthofcs"],
+          ["Podcast", "https://podcasts.thecompoundnews.com/show/animalspirits/"]
+        ],
+        works: [
+          ["A Wealth of Common Sense", "https://awealthofcommonsense.com/"],
+          ["Animal Spirits", "https://podcasts.thecompoundnews.com/show/animalspirits/"],
+          ["Talk Your Book", "https://awealthofcommonsense.com/category/talk-your-book/"]
+        ]
+      },
+      {
+        name: "Josh Brown",
+        title: "The Compound / The Reformed Broker",
+        tags: ["global", "macro", "stockpick"],
+        region: "海外",
+        style: "市场评论",
+        view: "把市场新闻、投资顾问视角和个股讨论结合，适合跟踪华尔街对科技、财富管理、ETF 和当周市场热点的讨论方式。",
+        links: [
+          ["The Compound", "https://www.thecompoundnews.com/"],
+          ["YouTube", "https://www.youtube.com/@TheCompoundNews"],
+          ["X", "https://x.com/ReformedBroker"],
+          ["Blog", "https://thereformedbroker.com/"]
+        ],
+        works: [
+          ["The Compound and Friends", "https://podcasts.thecompoundnews.com/show/TCAF/"],
+          ["What Are Your Thoughts", "https://www.youtube.com/@TheCompoundNews"],
+          ["Backstage Wall Street", "https://www.thecompoundnews.com/"]
+        ]
+      },
+      {
+        name: "Lyn Alden",
+        title: "宏观投资研究员 / Newsletter 作者",
+        tags: ["global", "macro"],
+        region: "海外",
+        style: "流动性与宏观",
+        view: "以财政赤字、全球流动性、美元体系、能源和货币网络解释股票、债券、黄金和比特币。对美股会放在流动性与估值环境中讨论。",
+        links: [
+          ["Official", "https://www.lynalden.com/"],
+          ["Newsletter", "https://www.lynalden.com/newsletter/"],
+          ["YouTube", "https://www.youtube.com/@LynAlden1"],
+          ["X", "https://x.com/LynAldenContact"]
+        ],
+        works: [
+          ["Strategic Investment Newsletter", "https://www.lynalden.com/newsletter/"],
+          ["Broken Money", "https://www.lynalden.com/broken-money/"],
+          ["Macro articles", "https://www.lynalden.com/articles/"]
+        ]
+      },
+      {
+        name: "Jim Cramer",
+        title: "CNBC Mad Money 主持人",
+        tags: ["global", "stockpick"],
+        region: "海外",
+        style: "个股评论",
+        view: "高频覆盖公司新闻、财报、CEO 访谈和散户关注股。观点偏战术和节目化，适合作为美股舆论温度计，但需要和基本面研究交叉验证。",
+        links: [
+          ["Mad Money", "https://www.cnbc.com/mad-money/"],
+          ["CNBC Video", "https://www.cnbc.com/mad-money-video/"],
+          ["X", "https://x.com/jimcramer"]
+        ],
+        works: [
+          ["Mad Money", "https://www.cnbc.com/mad-money/"],
+          ["Jim Cramer's Real Money", "https://realmoney.thestreet.com/jim-cramer"],
+          ["Buy and Homework", "https://www.investopedia.com/terms/b/buy-and-homework.asp"]
+        ]
+      },
+      {
+        name: "Tom Lee",
+        title: "Fundstrat 联合创始人 / 华尔街多头代表",
+        tags: ["global", "macro"],
+        region: "海外",
+        style: "策略研究",
+        view: "经常从资金面、季节性、情绪、盈利和宏观政策角度给出标普 500 与科技股判断。公开形象偏多头，适合观察市场风险偏好变化。",
+        links: [
+          ["Fundstrat", "https://fundstrat.com/"],
+          ["Appearances", "https://fundstrat.com/media/appearances/"],
+          ["X", "https://x.com/fundstrat"],
+          ["YouTube", "https://www.youtube.com/@Fundstrat"]
+        ],
+        works: [
+          ["Fundstrat Market Strategy", "https://fundstrat.com/"],
+          ["CNBC / media appearances", "https://fundstrat.com/media/appearances/"],
+          ["FS Insight research", "https://fsinsight.com/"]
+        ]
+      },
+      {
+        name: "Ed Yardeni",
+        title: "Yardeni Research 总裁 / 经济与盈利图表派",
+        tags: ["global", "macro"],
+        region: "海外",
+        style: "宏观盈利",
+        view: "以经济数据、企业盈利、估值、联储政策和大量图表判断美股。常见框架是盈利驱动、通胀路径、生产率和市场广度。",
+        links: [
+          ["Yardeni Research", "https://www.yardeni.com/"],
+          ["Charts", "https://www.yardeni.com/charts"],
+          ["X", "https://x.com/yardeni"]
+        ],
+        works: [
+          ["Morning Briefing", "https://www.yardeni.com/"],
+          ["QuickTakes", "https://www.yardeni.com/"],
+          ["Fed Watching for Fun & Profit", "https://www.yardeni.com/"]
+        ]
+      },
+      {
+        name: "段永平 / 大道无形我有型",
+        title: "企业家投资人 / 中文价值投资代表",
+        tags: ["cn", "stockpick"],
+        region: "中文",
+        style: "长期集中",
+        view: "强调买股票就是买公司、能力圈、好生意好管理好价格、不懂不碰、不做空不杠杆。美股讨论中最具代表性的是苹果和伯克希尔长期持有逻辑。",
+        links: [
+          ["雪球", "https://xueqiu.com/u/7564221546"],
+          ["相关报道", "https://www.21jingji.com/article/20260104/herald/c7df5f797baca2d1ad9a54fd53dbf8d8.html"]
+        ],
+        works: [
+          ["雪球发言与问答", "https://xueqiu.com/u/7564221546"],
+          ["苹果长期持仓相关报道", "https://www.21jingji.com/article/20260104/herald/c7df5f797baca2d1ad9a54fd53dbf8d8.html"],
+          ["美股大跌观点报道", "https://www.stcn.com/article/detail/1575507.html"]
+        ]
+      },
+      {
+        name: "李录",
+        title: "Himalaya Capital 创始人 / 价值投资者",
+        tags: ["cn", "stockpick"],
+        region: "中文",
+        style: "全球价值",
+        view: "深受巴菲特和芒格影响，强调文明、现代化、企业长期价值和投资人的心性。美股持仓以集中、长期、基本面为特征，常被用来研究中美企业和全球价值投资。",
+        links: [
+          ["Himalaya Capital", "https://www.himalayacapital.com/"],
+          ["新浪访谈", "https://finance.sina.com.cn/china/2024-12-14/doc-inczmiet8083165.shtml"],
+          ["B站演讲", "https://www.bilibili.com/video/BV1XN6GYbE7E/"]
+        ],
+        works: [
+          ["文明、现代化、价值投资与中国", "https://book.douban.com/subject/35165860/"],
+          ["全球价值投资与时代", "https://www.bilibili.com/video/BV1XN6GYbE7E/"],
+          ["北大价值投资课演讲", "https://xueqiu.com/3995525099/133681464"]
+        ]
+      },
+      {
+        name: "美投讲美股",
+        title: "中文美股深度投研 YouTube 频道",
+        tags: ["cn", "stockpick", "macro"],
+        region: "中文",
+        style: "深度拆解",
+        view: "偏数据和基本面，常覆盖美联储、宏观周期、科技巨头财报、ETF 和风险事件。适合作为中文美股学习资料，但具体买卖观点需独立验证。",
+        links: [
+          ["YouTube", "https://www.youtube.com/@meitoujun"],
+          ["vidIQ", "https://vidiq.com/youtube-stats/channel/UCBUH38E0ngqvmTqdchWunwQ/"],
+          ["SocialBlade", "https://socialblade.com/youtube/handle/meitoujun"]
+        ],
+        works: [
+          ["Google AI / 科技股分析视频", "https://www.youtube.com/@meitoujun/videos"],
+          ["ETF 与资产配置视频", "https://www.youtube.com/@meitoujun/videos"],
+          ["宏观与美联储专题", "https://www.youtube.com/@meitoujun/videos"]
+        ]
+      },
+      {
+        name: "MacroMicro 财经M平方",
+        title: "中文宏观数据平台 / 总经投资频道",
+        tags: ["cn", "macro"],
+        region: "中文",
+        style: "宏观数据",
+        view: "用全球经济数据、图表和指标解释股债商品周期，强调基本面和数据驱动。适合观察美国通胀、联储、流动性和指数型商品配置。",
+        links: [
+          ["Website", "https://www.macromicro.me/"],
+          ["YouTube", "https://www.youtube.com/channel/UC6LU7FUBvbFCh_cQasrHZ_Q"],
+          ["X", "https://x.com/MacroMicroMe"]
+        ],
+        works: [
+          ["美国经济与联储图表", "https://www.macromicro.me/"],
+          ["总经教学视频", "https://www.youtube.com/channel/UC6LU7FUBvbFCh_cQasrHZ_Q"],
+          ["市场周期图表", "https://www.macromicro.me/collections"]
+        ]
+      },
+      {
+        name: "Gooaye 股癌 / 谢孟恭",
+        title: "台湾投资播客 / 市场闲聊与投资教育",
+        tags: ["cn", "macro"],
+        region: "中文",
+        style: "播客评论",
+        view: "以口语化方式讨论海内外时事、台美股、散户心理和市场热点。适合感受华语投资社群情绪，不适合作为单一交易依据。",
+        links: [
+          ["Apple Podcasts", "https://podcasts.apple.com/us/podcast/gooaye-%E8%82%A1%E7%99%8C/id1500839292"],
+          ["YouTube", "https://www.youtube.com/c/Gooaye"],
+          ["Linktree", "https://linktr.ee/gooaye"]
+        ],
+        works: [
+          ["Gooaye 股癌 Podcast", "https://podcasts.apple.com/us/podcast/gooaye-%E8%82%A1%E7%99%8C/id1500839292"],
+          ["美股多蛙等市场节目", "https://podcasts.apple.com/us/podcast/gooaye-%E8%82%A1%E7%99%8C/id1500839292"],
+          ["YouTube 视频归档", "https://www.youtube.com/c/Gooaye"]
+        ]
+      },
+      {
+        name: "Alan Chen",
+        title: "Tesla / 美股科技股中文创作者",
+        tags: ["cn", "stockpick"],
+        region: "中文",
+        style: "科技成长",
+        view: "以特斯拉、科技股、AI 和市场新闻为主要线索，内容偏观点型和社群型。适合作为特斯拉投资者情绪和中文科技股讨论入口。",
+        links: [
+          ["YouTube", "https://www.youtube.com/@AlanChen"],
+          ["X", "https://x.com/alanchen"],
+          ["Website", "https://www.alantsla.com/"]
+        ],
+        works: [
+          ["Tesla / AI 主题视频", "https://www.youtube.com/@AlanChen/videos"],
+          ["每周市场观点", "https://www.alantsla.com/"],
+          ["X 实时观点", "https://x.com/alanchen"]
+        ]
+      },
+      {
+        name: "小Lin说",
+        title: "中文商业金融科普创作者",
+        tags: ["cn", "macro"],
+        region: "中文",
+        style: "金融科普",
+        view: "不专门做美股交易信号，但对金融体系、银行危机、科技公司、宏观事件和资本市场机制有系统科普，适合补充美股相关背景知识。",
+        links: [
+          ["YouTube", "https://www.youtube.com/@xlinus"],
+          ["Bilibili", "https://space.bilibili.com/520819684"],
+          ["X", "https://x.com/LindsayYee"]
+        ],
+        works: [
+          ["一口气了解系列", "https://www.youtube.com/@xlinus/videos"],
+          ["金融产品与银行体系科普", "https://www.youtube.com/@xlinus/videos"],
+          ["商业公司案例", "https://www.youtube.com/@xlinus/videos"]
+        ]
+      }
+    ];
+
+    const cards = document.getElementById("cards");
+    const search = document.getElementById("search");
+    const buttons = Array.from(document.querySelectorAll("button[data-filter]"));
+    let active = "all";
+
+    function linkList(items) {
+      return items.map(([label, url]) => `<a href="${url}" target="_blank" rel="noreferrer">${label}</a>`).join("");
+    }
+
+    function worksList(items) {
+      return items.map(([label, url]) => `<li><a href="${url}" target="_blank" rel="noreferrer">${label}</a></li>`).join("");
+    }
+
+    function render() {
+      const q = search.value.trim().toLowerCase();
+      const filtered = people.filter((p) => {
+        const inFilter = active === "all" || p.tags.includes(active);
+        const text = [p.name, p.title, p.region, p.style, p.view, ...p.tags, ...p.works.flat(), ...p.links.flat()].join(" ").toLowerCase();
+        return inFilter && (!q || text.includes(q));
+      });
+
+      cards.innerHTML = filtered.map((p) => `
+        <article class="card" data-tags="${p.tags.join(" ")}">
+          <div class="card-head">
+            <h3>${p.name}</h3>
+            <div class="subtitle">${p.title}</div>
+            <div class="badges">
+              <span class="badge ${p.region === "中文" ? "cn" : "global"}">${p.region}</span>
+              <span class="badge style">${p.style}</span>
+              ${p.tags.filter(t => t !== "cn" && t !== "global").map(t => `<span class="badge">${t === "macro" ? "宏观" : "个股"}</span>`).join("")}
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="block">
+              <h4>社交媒体 / 渠道</h4>
+              <div class="links">${linkList(p.links)}</div>
+            </div>
+            <div class="block">
+              <h4>核心观点</h4>
+              <p>${p.view}</p>
+            </div>
+            <div class="block">
+              <h4>代表作 / 代表内容</h4>
+              <ul>${worksList(p.works)}</ul>
+            </div>
+          </div>
+        </article>
+      `).join("") || `<p>没有匹配结果。</p>`;
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        active = btn.dataset.filter;
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        render();
+      });
+    });
+
+    search.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
